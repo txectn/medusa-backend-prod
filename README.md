@@ -1,188 +1,211 @@
-<p align="center">
-  <a href="https://www.medusajs.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/59018053/229103275-b5e482bb-4601-46e6-8142-244f531cebdb.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    <img alt="Medusa logo" src="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    </picture>
-  </a>
-</p>
-<h1 align="center">
-  Medusa DTC Starter
-</h1>
+# Medusa Backend Starter
 
-<h4 align="center">
-  <a href="https://docs.medusajs.com">Documentation</a> |
-  <a href="https://www.medusajs.com">Website</a>
-</h4>
+A reusable backend starter built with **Medusa v2**. This project provides a foundation for building and customizing ecommerce backends, with preconfigured authentication, payment, notification, and custom module integrations.
 
-<p align="center">
-  Building blocks for digital commerce
-</p>
-<p align="center">
-  <a href="https://github.com/medusajs/medusa/blob/develop/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Medusa is released under the MIT license." />
-  </a>
-  <a href="https://circleci.com/gh/medusajs/medusa">
-    <img src="https://circleci.com/gh/medusajs/medusa.svg?style=shield" alt="Current CircleCI build status." />
-  </a>
-  <a href="https://github.com/medusajs/medusa/blob/develop/CONTRIBUTING.md">
-    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" alt="PRs welcome!" />
-  </a>
-    <a href="https://www.producthunt.com/posts/medusa"><img src="https://img.shields.io/badge/Product%20Hunt-%231%20Product%20of%20the%20Day-%23DA552E" alt="Product Hunt"></a>
-  <a href="https://discord.gg/xpCwq3Kfn8">
-    <img src="https://img.shields.io/badge/chat-on%20discord-7289DA.svg" alt="Discord Chat" />
-  </a>
-  <a href="https://twitter.com/intent/follow?screen_name=medusajs">
-    <img src="https://img.shields.io/twitter/follow/medusajs.svg?label=Follow%20@medusajs" alt="Follow @medusajs" />
-  </a>
-</p>
-
-# Medusa DTC Starter
-
-A production-ready monorepo starter for direct-to-consumer ecommerce stores powered by Medusa and Next.js. Includes a fully featured storefront with product browsing, cart, checkout, customer accounts, and order management.
+The goal is to maintain a reusable backend foundation that can be cloned and adapted for future ecommerce projects.
 
 ## Features
 
-- All of [Medusa's commerce features](https://docs.medusajs.com/resources/commerce-modules)
-- Multi-region support with automatic country detection
-- Product catalog with variant selection
-- Cart with promotion codes
-- Multi-step checkout with shipping and payment
-- Customer accounts with order history and address management
-- Order transfer between accounts
+- Medusa commerce framework and its commerce modules
+- PostgreSQL database
+- Redis integration for session storage
+- Email/password authentication
+- Clerk authentication provider
+- Custom Brand module
+- SSLCommerz payment provider
+- Resend email notification provider
+- Medusa Admin dashboard
+- Environment-based configuration
+- Turborepo and npm workspaces
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Medusa v2 | Ecommerce backend framework |
+| Node.js | Runtime environment |
+| TypeScript | Backend development |
+| PostgreSQL | Primary database |
+| Redis | Session storage and Redis integration |
+| Clerk | Customer authentication |
+| SSLCommerz | Payment integration |
+| Resend | Email notifications |
+| Turborepo | Monorepo build orchestration |
+| npm workspaces | Package management |
 
 ## Getting Started
 
-### Deploy with Medusa Cloud
+### Prerequisites
 
-The fastest way to get started is deploying with [Medusa Cloud](https://cloud.medusajs.com):
+- [Node.js](https://nodejs.org/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [Redis](https://redis.io/) or a compatible Redis provider
+- npm
 
-1. [Create a Medusa Cloud account](https://cloud.medusajs.com)
-2. Deploy this starter directly from your dashboard
-
-### Local Installation
-
-> **Prerequisites:**
->
-> - [Node.js](https://nodejs.org/) v22.22+
-> - [PostgreSQL](https://www.postgresql.org/) v15+
-> - [pnpm](https://pnpm.io/) v10+
-
-1. Clone the repository and install dependencies:
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/medusajs/dtc-starter.git
-cd dtc-starter
-pnpm install
+git clone https://github.com/txectn/medusa-backend.git
+cd medusa-backend
 ```
 
-2. Set up environment variables for the backend:
+### 2. Install dependencies
 
 ```bash
-cp apps/backend/.env.template apps/backend/.env
+npm install
 ```
 
-3. Set the database URL in `apps/backend/.env`:
+### 3. Configure environment variables
 
-```bash
-# Replace with actual database URL, make sure the database exists.
-DATABASE_URL=postgres://postgres:@localhost:5432/medusa-dtc-starter
+Copy the example environment file:
+
+```powershell
+Copy-Item apps/backend/.env.example apps/backend/.env
 ```
 
-4. Run migrations (this also seeds initial store data):
+Configure the required values in `apps/backend/.env`.
+
+The configuration includes:
+
+- PostgreSQL connection
+- Redis connection
+- JWT and cookie secrets
+- CORS settings
+- Clerk credentials
+- SSLCommerz credentials
+- Resend API key
+
+See the environment variable examples in `apps/backend/.env.example`.
+
+### 4. Configure the database
+
+Create a PostgreSQL database and update `DATABASE_URL` in your environment file.
+
+Example:
+
+```env
+DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/medusa
+```
+
+### 5. Run database migrations
 
 ```bash
 cd apps/backend
-pnpm medusa db:migrate
+npx medusa db:migrate
 ```
 
-5. Add admin user:
+### 6. Create an admin user
 
 ```bash
-cd apps/backend
-pnpm medusa user -e admin@test.com -p supersecret
+npx medusa user -e admin@example.com -p YOUR_PASSWORD
 ```
 
-6. Start Medusa backend:
+### 7. Start the backend
+
+From the backend directory:
 
 ```bash
-cd apps/backend
-pnpm dev
+npm run dev
 ```
 
-7. Open the admin dashboard at `localhost:9000/app` and log in. Retrieve your publishable API key at Settings > Publishable API key.
-
-8. Set up environment variables for the storefront:
+Alternatively, start the configured development workspace from the repository root:
 
 ```bash
-cp apps/storefront/.env.template apps/storefront/.env.local
+npm run dev
 ```
 
-9. Update `apps/storefront/.env.local` with your Medusa publishable API key:
+The backend runs at:
 
-```bash
-NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_6c3...
+```text
+http://localhost:9000
 ```
 
-10. Start the storefront:
+The Admin dashboard is available at:
 
-```bash
-cd apps/storefront
-pnpm dev
-```
-
-The storefront runs on `http://localhost:8000`.
-
-You can also start both the backend and storefront from the root:
-
-```bash
-pnpm dev
+```text
+http://localhost:9000/app
 ```
 
 ## Project Structure
 
 ```text
-apps/
-├── backend/      # Medusa application: API routes, workflows, modules, admin extensions
-└── storefront/   # Next.js storefront (optional)
+medusa-backend/
+├── apps/
+│   └── backend/
+│       ├── src/
+│       │   └── modules/
+│       │       ├── brand/
+│       │       ├── clerk-auth/
+│       │       ├── sslcommerz/
+│       │       └── resend/
+│       ├── .env.example
+│       ├── medusa-config.ts
+│       └── package.json
+├── package.json
+├── turbo.json
+└── README.md
 ```
 
-## Building with AI Agents
+## Custom Modules and Integrations
 
-This repo is set up for AI coding agents such as Claude Code, Cursor, and Codex:
+### Brand Module
 
-- [`AGENTS.md`](./AGENTS.md) holds the project's commands, conventions, and off-limits paths. `CLAUDE.md` points to it.
-- Installed `@medusajs/*` packages ship their own `AGENTS.md` in `node_modules`, documenting the API of the exact version you have installed.
-- Install the [Medusa agent skills](https://docs.medusajs.com/learn/introduction/build-with-llms-ai/agentic-skills) and [MCP server](https://docs.medusajs.com/learn/introduction/build-with-llms-ai/mcp-server) for documentation-backed answers:
+A custom Medusa module for managing product brands.
 
-```bash
-claude mcp add --transport http medusa https://docs.medusajs.com/mcp
-```
+### Authentication
 
-- If you deploy on [Medusa Cloud](https://cloud.medusajs.com), add the Medusa Cloud MCP server so your agent can inspect deployments, build and runtime logs, environment variables, and your store's data. It authenticates with your Medusa Cloud account:
+Supports two authentication methods:
 
-```bash
-claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp
-```
+- Email/password authentication using Medusa's email-password provider.
+- Clerk authentication through a custom Medusa authentication provider.
+
+### Payment Provider
+
+Integrates SSLCommerz for payment processing.
+
+### Notification Provider
+
+Uses Resend to send email notifications through Medusa's notification module.
 
 ## Configuration
 
-The storefront is configured via environment variables in `apps/storefront/.env.local`:
+The backend is configured through environment variables in:
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Publishable API key from your Medusa backend | — |
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | URL of your Medusa backend | `http://localhost:9000` |
-| `NEXT_PUBLIC_DEFAULT_REGION` | Default region country code | `dk` |
-| `NEXT_PUBLIC_BASE_URL` | Base URL of the storefront | `https://localhost:8000` |
-| `NEXT_PUBLIC_STRIPE_KEY` | Stripe publishable key (optional) | — |
-| `NEXT_PUBLIC_ADYEN_CLIENT_KEY` | Adyen client key (optional), when the Adyen payment provider is registered in the backend | — |
-| `NEXT_PUBLIC_ADYEN_ENVIRONMENT` | Adyen environment, `test` or `live` (optional) | `test` |
+```text
+apps/backend/.env
+```
+
+The example configuration is available in:
+
+```text
+apps/backend/.env.example
+```
+
+Never commit actual credentials, API keys, or production secrets to the repository.
+
+## Development
+
+Run the backend directly:
+
+```bash
+cd apps/backend
+npm run dev
+```
+
+Or run the configured development workspace from the repository root:
+
+```bash
+npm run dev
+```
 
 ## Resources
 
 - [Medusa Documentation](https://docs.medusajs.com)
-- [Medusa Cloud](https://cloud.medusajs.com)
-- [Build with AI agents](https://docs.medusajs.com/learn/introduction/build-with-llms-ai)
-- [Medusa docs for LLMs (`llms.txt`)](https://docs.medusajs.com/llms.txt)
+- [Medusa GitHub](https://github.com/medusajs/medusa)
+- [Medusa Commerce Modules](https://docs.medusajs.com/resources/commerce-modules)
+- [Medusa Authentication](https://docs.medusajs.com/resources/commerce-modules/auth)
+- [Medusa Modules](https://docs.medusajs.com/learn/fundamentals/modules)
+
+## License
+
+This project uses the licensing terms of its included dependencies. See the repository's license file for the project's license.
