@@ -22,7 +22,7 @@ WORKDIR /app/apps/backend/.medusa/server
 RUN npm install --omit=dev
 
 # Stage 2: Minimal runtime image for Render Free (512 MB RAM)
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 
