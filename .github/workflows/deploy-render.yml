@@ -39,3 +39,7 @@ jobs:
             ghcr.io/txectn/medusa-backend-prod:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Trigger Render Deploy
+        if: success()
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
