@@ -208,3 +208,25 @@ Custom Resend Provider (src/modules/resend)
 Customer Inbox (Order Confirmation / Receipts)
 
 ```
+
+## Part 5: Medusa Self-Hosting Deployment Checklist (`medusa-shop/apps/backend`)
+
+### Infrastructure & Env
+- [ ] Provision PostgreSQL and Redis instances (`DATABASE_URL`, `REDIS_URL`)
+- [ ] Provision host with at least 2 GB RAM (for Admin and TypeScript builds)
+- [ ] Set core production env vars (`NODE_ENV=production`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_WORKER_MODE`)
+- [ ] Set public URLs and rotate keys (`BACKEND_URL`, `STOREFRONT_URL`, `ADMIN_URL`, `CLERK_SECRET_KEY`, `SSLCOMMERZ_*`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`)
+
+### Backend Config & Build
+- [ ] Update `medusa-config.ts` for Redis (`projectConfig.redisUrl`) and worker mode
+- [ ] Run local production build from `medusa-shop/apps/backend` (`pnpm build`) and verify `.medusa/server` is generated
+
+### Database & Startup
+- [ ] Configure predeploy migrations (`npx medusa db:migrate`)
+- [ ] Start server (`MEDUSA_WORKER_MODE=server npx medusa start`) and worker (`MEDUSA_WORKER_MODE=worker npx medusa start`) processes
+- [ ] Create initial production Admin user (`npx medusa user -e <email> -p <password>`)
+
+### Integrations & Verification
+- [ ] Host store logo and media on public HTTPS storage (S3, R2, or Cloudinary) and update `store.metadata.logo_url`
+- [ ] Verify Resend sending domain and confirm SSLCommerz callback/IPN URLs use `BACKEND_URL`
+- [ ] Verify `/health` returns `200`, `/app` loads Admin, `/store/brands` responds, and a test order delivers the Resend email

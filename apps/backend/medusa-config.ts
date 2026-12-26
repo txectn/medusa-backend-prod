@@ -12,6 +12,9 @@ module.exports = defineConfig({
         reconnectStrategy: false,
       },
     },
+    workerMode:
+      (process.env.MEDUSA_WORKER_MODE as 'shared' | 'worker' | 'server') ||
+      'shared',
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -45,8 +48,8 @@ module.exports = defineConfig({
               jwtKey: process.env.CLERK_JWT_KEY || undefined,
               authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES
                 ? process.env.CLERK_AUTHORIZED_PARTIES.split(',').map((s) =>
-                  s.trim()
-                )
+                    s.trim()
+                  )
                 : undefined,
             },
           },
@@ -54,16 +57,16 @@ module.exports = defineConfig({
       },
     },
     {
-      resolve: "@medusajs/medusa/payment",
+      resolve: '@medusajs/medusa/payment',
       options: {
         providers: [
           {
-            resolve: "./src/modules/sslcommerz",
-            id: "sslcommerz",
+            resolve: './src/modules/sslcommerz',
+            id: 'sslcommerz',
             options: {
               store_id: process.env.SSLCOMMERZ_STORE_ID,
               store_passwd: process.env.SSLCOMMERZ_STORE_PASSWORD,
-              is_live: process.env.SSLCOMMERZ_IS_LIVE === "true",
+              is_live: process.env.SSLCOMMERZ_IS_LIVE === 'true',
               backend_url: process.env.SSLCOMMERZ_BACKEND_URL,
               storefront_url: process.env.SSLCOMMERZ_STOREFRONT_URL,
             },
@@ -72,14 +75,14 @@ module.exports = defineConfig({
       },
     },
     {
-      resolve: "@medusajs/medusa/notification",
+      resolve: '@medusajs/medusa/notification',
       options: {
         providers: [
           {
-            resolve: "./src/modules/resend",
-            id: "resend",
+            resolve: './src/modules/resend',
+            id: 'resend',
             options: {
-              channels: ["email"],
+              channels: ['email'],
               api_key: process.env.RESEND_API_KEY,
               from: process.env.RESEND_FROM_EMAIL,
             },
