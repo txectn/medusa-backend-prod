@@ -33,7 +33,7 @@ export default async function adminPasswordResetHandler({
       ? `
       <div style="margin-bottom: 24px; display: flex; align-items: center;">
         <img
-          src="https://res.cloudinary.com/dmohbg13p/image/upload/v1798038991/logo.png"
+          src="${logoUrl}"
           alt="${siteName} Logo"
           width="35"
           height="35"

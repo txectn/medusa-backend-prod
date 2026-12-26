@@ -229,24 +229,43 @@ Customer Inbox (Order Confirmation / Receipts)
 ### Integrations & Verification
 - [ ] Host store logo and media on public HTTPS storage (S3, R2, or Cloudinary) and update `store.metadata.logo_url`
 - [ ] Verify Resend sending domain and confirm SSLCommerz callback/IPN URLs use `BACKEND_URL`
-- [ ] Verify `/health` returns `200`, `/app` loads Admin, `/store/brands` responds, and a test order delivers the Resend email
+- [x] Verify `/health` returns `200`, `/app` loads Admin, `/store/brands` responds, and a test order delivers the Resend email
 
 ---
 
-## Part 6: Render Free Docker Deployment Checklist (`medusa-shop/apps/backend`)
+## Part 6: Cloudinary File Provider Checklist (`apps/backend`)
+
+### Account & Env
+- [x] Grab `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` from Cloudinary Dashboard
+- [x] Add `CLOUDINARY_*` keys to `apps/backend/.env.template` and your local `.env` (keep real secrets out of git)
+
+### Backend Code & Config
+- [x] Install a Medusa v2 Cloudinary file provider (or implement a small `AbstractFileProviderService` under `src/modules/`)
+- [x] Register `@medusajs/medusa/file` in `apps/backend/medusa-config.ts` with `secure: true`
+
+### Build, Push & Render
+- [ ] Confirm `package.json` / lockfile updates are committed so GitHub Actions `npm ci` + `npm run build` succeed
+- [ ] Push to `main` (auto-triggering GHCR + Render deploy hook) and add the `CLOUDINARY_*` env vars in Render
+
+### Verification
+- [ ] Upload a test asset in `/app`, confirm an HTTPS Cloudinary URL is saved in `store.metadata.logo_url`, and verify no mixed-content errors
+
+---
+
+## Part 7: Render Free Docker Deployment Checklist (`medusa-shop/apps/backend`)
 
 ### Docker Setup
-- [ ] Create a multi-stage `Dockerfile` in `apps/backend` (use `--platform=linux/amd64`; build in stage 1, copy only `.medusa/server` and prod dependencies into the final runtime image)
-- [ ] Add a `.dockerignore` file (exclude `node_modules`, `.env`, `.git`, and `.medusa` so secrets never enter the image)
+- [x] Create a multi-stage `Dockerfile` in `apps/backend` (use `--platform=linux/amd64`; build in stage 1, copy only `.medusa/server` and prod dependencies into the final runtime image)
+- [x] Add a `.dockerignore` file (exclude `node_modules`, `.env`, `.git`, and `.medusa` so secrets never enter the image)
 
 ### GitHub Actions & GHCR
-- [ ] Add GitHub Actions workflow (`.github/workflows/deploy-render.yml`) to build the Docker image on push to `main` and push it to `ghcr.io/<username>/<repo>:latest`
-- [ ] Configure GHCR access credentials (keep the package public, or create a GitHub PAT with `read:packages` for Render)
+- [x] Add GitHub Actions workflow (`.github/workflows/deploy-render.yml`) to build the Docker image on push to `main` and push it to `ghcr.io/<username>/<repo>:latest`
+- [x] Configure GHCR access credentials (keep the package public, or create a GitHub PAT with `read:packages` for Render)
 
 ### Render Service & Env
-- [ ] Create a Render Web Service using **Existing Image** (select **Free** plan, enter the `ghcr.io` image URL, and connect registry credentials if private)
-- [ ] Inject production environment variables on Render (`NODE_ENV=production`, `MEDUSA_WORKER_MODE=shared`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `CLERK_SECRET_KEY`, `RESEND_*`, `SSLCOMMERZ_*`)
-- [ ] *(Optional)* Add Render Deploy Hook to GitHub Actions to trigger a redeploy automatically after the image finishes pushing to GHCR
+- [x] Create a Render Web Service using **Existing Image** (select **Free** plan, enter the `ghcr.io` image URL, and connect registry credentials if private)
+- [x] Inject production environment variables on Render (`NODE_ENV=production`, `MEDUSA_WORKER_MODE=shared`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `CLERK_SECRET_KEY`, `RESEND_*`, `SSLCOMMERZ_*`)
+- [x] *(Optional)* Add Render Deploy Hook to GitHub Actions to trigger a redeploy automatically after the image finishes pushing to GHCR
 
 ### Verify & Go Live
 - [ ] Test live endpoints and HTTPS Admin login (confirm `200` on `/health`, login at `/app` over HTTPS, `/store/brands` responds, and a test order sends the Resend email)
