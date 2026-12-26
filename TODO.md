@@ -212,21 +212,42 @@ Customer Inbox (Order Confirmation / Receipts)
 ## Part 5: Medusa Self-Hosting Deployment Checklist (`medusa-shop/apps/backend`)
 
 ### Infrastructure & Env
-- [ ] Provision PostgreSQL and Redis instances (`DATABASE_URL`, `REDIS_URL`)
+- [x] Provision PostgreSQL and Redis instances (`DATABASE_URL`, `REDIS_URL`)
 - [ ] Provision host with at least 2 GB RAM (for Admin and TypeScript builds)
-- [ ] Set core production env vars (`NODE_ENV=production`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_WORKER_MODE`)
-- [ ] Set public URLs and rotate keys (`BACKEND_URL`, `STOREFRONT_URL`, `ADMIN_URL`, `CLERK_SECRET_KEY`, `SSLCOMMERZ_*`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`)
+- [x] Set core production env vars (`NODE_ENV=production`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_WORKER_MODE`)
+- [x] Set public URLs and rotate keys (`BACKEND_URL`, `STOREFRONT_URL`, `ADMIN_URL`, `CLERK_SECRET_KEY`, `SSLCOMMERZ_*`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`)
 
 ### Backend Config & Build
-- [ ] Update `medusa-config.ts` for Redis (`projectConfig.redisUrl`) and worker mode
-- [ ] Run local production build from `medusa-shop/apps/backend` (`pnpm build`) and verify `.medusa/server` is generated
+- [x] Update `medusa-config.ts` for Redis (`projectConfig.redisUrl`) and worker mode
+- [x] Run local production build from `medusa-shop/apps/backend` (`npm run build`) and verify `.medusa/server` is generated
 
 ### Database & Startup
-- [ ] Configure predeploy migrations (`npx medusa db:migrate`)
-- [ ] Start server (`MEDUSA_WORKER_MODE=server npx medusa start`) and worker (`MEDUSA_WORKER_MODE=worker npx medusa start`) processes
-- [ ] Create initial production Admin user (`npx medusa user -e <email> -p <password>`)
+- [x] Configure predeploy migrations (`npx medusa db:migrate`)
+- [x] Start server (`MEDUSA_WORKER_MODE=server npm run start`) and worker (`MEDUSA_WORKER_MODE=worker npm run start`) processes
+- [x] Create initial production Admin user (`npx medusa user -e <email> -p <password>`)
 
 ### Integrations & Verification
 - [ ] Host store logo and media on public HTTPS storage (S3, R2, or Cloudinary) and update `store.metadata.logo_url`
 - [ ] Verify Resend sending domain and confirm SSLCommerz callback/IPN URLs use `BACKEND_URL`
 - [ ] Verify `/health` returns `200`, `/app` loads Admin, `/store/brands` responds, and a test order delivers the Resend email
+
+---
+
+## Part 6: Render Free Docker Deployment Checklist (`medusa-shop/apps/backend`)
+
+### Docker Setup
+- [ ] Create a multi-stage `Dockerfile` in `apps/backend` (use `--platform=linux/amd64`; build in stage 1, copy only `.medusa/server` and prod dependencies into the final runtime image)
+- [ ] Add a `.dockerignore` file (exclude `node_modules`, `.env`, `.git`, and `.medusa` so secrets never enter the image)
+
+### GitHub Actions & GHCR
+- [ ] Add GitHub Actions workflow (`.github/workflows/deploy-render.yml`) to build the Docker image on push to `main` and push it to `ghcr.io/<username>/<repo>:latest`
+- [ ] Configure GHCR access credentials (keep the package public, or create a GitHub PAT with `read:packages` for Render)
+
+### Render Service & Env
+- [ ] Create a Render Web Service using **Existing Image** (select **Free** plan, enter the `ghcr.io` image URL, and connect registry credentials if private)
+- [ ] Inject production environment variables on Render (`NODE_ENV=production`, `MEDUSA_WORKER_MODE=shared`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `CLERK_SECRET_KEY`, `RESEND_*`, `SSLCOMMERZ_*`)
+- [ ] *(Optional)* Add Render Deploy Hook to GitHub Actions to trigger a redeploy automatically after the image finishes pushing to GHCR
+
+### Verify & Go Live
+- [ ] Test live endpoints and HTTPS Admin login (confirm `200` on `/health`, login at `/app` over HTTPS, `/store/brands` responds, and a test order sends the Resend email)
+- [ ] Update public URLs and logo storage (point SSLCommerz callback/IPN and CORS to the `onrender.com` URL; host `store.metadata.logo_url` on S3, R2, or Cloudinary)
