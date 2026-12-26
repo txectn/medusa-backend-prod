@@ -48,8 +48,8 @@ module.exports = defineConfig({
               jwtKey: process.env.CLERK_JWT_KEY || undefined,
               authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES
                 ? process.env.CLERK_AUTHORIZED_PARTIES.split(',').map((s) =>
-                    s.trim()
-                  )
+                  s.trim()
+                )
                 : undefined,
             },
           },
@@ -85,6 +85,23 @@ module.exports = defineConfig({
               channels: ['email'],
               api_key: process.env.RESEND_API_KEY,
               from: process.env.RESEND_FROM_EMAIL,
+            },
+          },
+        ],
+      },
+    },
+    {
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [
+          {
+            resolve: "./src/modules/cloudinary",
+            id: "cloudinary",
+            options: {
+              cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+              api_key: process.env.CLOUDINARY_API_KEY,
+              api_secret: process.env.CLOUDINARY_API_SECRET,
+              folder: process.env.CLOUDINARY_FOLDER || "medusa",
             },
           },
         ],
