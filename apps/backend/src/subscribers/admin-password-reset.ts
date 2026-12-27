@@ -65,7 +65,7 @@ export default async function adminPasswordResetHandler({
       subject: `Reset your ${siteName} Admin password`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; color: #111;">
-          ${logoHtml}
+         <!--${logoHtml}-->
           <h2 style="margin: 0 0 8px;">Reset your Admin password</h2>
           <p style="margin: 0 0 16px; color: #444;">
             We received a request to reset the password for your ${siteName} Admin account (<strong>${data.entity_id}</strong>).
