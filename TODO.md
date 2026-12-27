@@ -227,8 +227,8 @@ Customer Inbox (Order Confirmation / Receipts)
 - [x] Create initial production Admin user (`npx medusa user -e <email> -p <password>`)
 
 ### Integrations & Verification
-- [ ] Host store logo and media on public HTTPS storage (S3, R2, or Cloudinary) and update `store.metadata.logo_url`
-- [ ] Verify Resend sending domain and confirm SSLCommerz callback/IPN URLs use `BACKEND_URL`
+- [x] Host store logo and media on public HTTPS storage (S3, R2, or Cloudinary) and update `store.metadata.logo_url`
+- [x] Verify Resend sending domain and confirm SSLCommerz callback/IPN URLs use `BACKEND_URL`
 - [x] Verify `/health` returns `200`, `/app` loads Admin, `/store/brands` responds, and a test order delivers the Resend email
 
 ---
@@ -244,11 +244,11 @@ Customer Inbox (Order Confirmation / Receipts)
 - [x] Register `@medusajs/medusa/file` in `apps/backend/medusa-config.ts` with `secure: true`
 
 ### Build, Push & Render
-- [ ] Confirm `package.json` / lockfile updates are committed so GitHub Actions `npm ci` + `npm run build` succeed
-- [ ] Push to `main` (auto-triggering GHCR + Render deploy hook) and add the `CLOUDINARY_*` env vars in Render
+- [x] Confirm `package.json` / lockfile updates are committed so GitHub Actions `npm ci` + `npm run build` succeed
+- [x] Push to `main` (auto-triggering GHCR + Render deploy hook) and add the `CLOUDINARY_*` env vars in Render
 
 ### Verification
-- [ ] Upload a test asset in `/app`, confirm an HTTPS Cloudinary URL is saved in `store.metadata.logo_url`, and verify no mixed-content errors
+- [x] Upload a test asset in `/app`, confirm an HTTPS Cloudinary URL is saved in `store.metadata.logo_url`, and verify no mixed-content errors
 
 ---
 
@@ -268,5 +268,5 @@ Customer Inbox (Order Confirmation / Receipts)
 - [x] *(Optional)* Add Render Deploy Hook to GitHub Actions to trigger a redeploy automatically after the image finishes pushing to GHCR
 
 ### Verify & Go Live
-- [ ] Test live endpoints and HTTPS Admin login (confirm `200` on `/health`, login at `/app` over HTTPS, `/store/brands` responds, and a test order sends the Resend email)
-- [ ] Update public URLs and logo storage (point SSLCommerz callback/IPN and CORS to the `onrender.com` URL; host `store.metadata.logo_url` on S3, R2, or Cloudinary)
+- [x] Test live endpoints and HTTPS Admin login (confirm `200` on `/health`, login at `/app` over HTTPS, `/store/brands` responds, and a test order sends the Resend email)
+- [x] Update public URLs and logo storage (point SSLCommerz callback/IPN and CORS to the `onrender.com` URL; host `store.metadata.logo_url` on S3, R2, or Cloudinary)
