@@ -74,7 +74,7 @@ export default async function adminPasswordResetHandler({
           <p style="margin: 24px 0;">
             <a
               href="${resetUrl}"
-              style="background: #111; color: #fff; padding: 10px 15px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;"
+              style="background: #111; color: #fff; font-size: 15px; padding: 9px 13px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600;"
             >
               Reset Password
             </a>
