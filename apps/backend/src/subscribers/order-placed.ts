@@ -98,7 +98,7 @@ export default async function orderPlacedHandler({
       subject: `Order #${order.display_id} Confirmed`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; color: #111;">
-          ${logoHtml}
+          <!--${logoHtml}-->
           <h2 style="margin: 0 0 8px;">Thanks for your order!</h2>
           <p style="margin: 0 0 16px;">We received order <strong>#${order.display_id}</strong>.</p>
 

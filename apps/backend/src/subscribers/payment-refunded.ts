@@ -69,9 +69,9 @@ export default async function paymentRefundedHandler({
   const amountText =
     latestRefund?.amount != null
       ? `${Number(latestRefund.amount).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })} ${currency}`
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} ${currency}`
       : "your payment amount"
 
   await notificationService.createNotifications({
@@ -82,7 +82,7 @@ export default async function paymentRefundedHandler({
       subject: `Refund Processed for Order #${order.display_id}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; color: #111;">
-          ${logoHtml}
+         <!--${logoHtml}-->
           <h2 style="margin: 0 0 8px;">Refund Processed</h2>
           <p style="margin: 0 0 16px; color: #444;">
             A refund of <strong>${amountText}</strong> has been issued for order <strong>#${order.display_id}</strong>.
