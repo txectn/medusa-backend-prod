@@ -60,7 +60,7 @@ export default async function adminPasswordResetHandler({
   await notificationService.createNotifications({
     to: data.entity_id,
     channel: "email",
-    template: "admin-password-reset",
+    template: "admin-password-reset",  
     data: {
       subject: `Reset your ${siteName} Admin password`,
       html: `
