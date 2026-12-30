@@ -435,3 +435,83 @@ Invoke-RestMethod -Method Post `
   -ContentType "application/json" `
   -Body (@{ identifier = "nahid32277@gmail.com" } | ConvertTo-Json)
 ```
+
+## 6. Search & Catalog Indexing (Meilisearch)
+
+* **Modules & Helpers:** `src/modules/search/meilisearch-client.ts`, `src/modules/search/meilisearch-indexer.ts`, `src/modules/search/catalog-search.ts`
+* **Route:** `GET /store/catalog` (`src/api/store/catalog/route.ts`)
+* **Backfill Script:** `src/scripts/reindex-meilisearch.ts`
+* **Scope:** Typo-tolerant product search, facet filtering, price/promotion filtering, custom sorting, and field projection backed by Meilisearch with a `query.graph` fallback.
+
+### 6.1. Environment Variables
+
+| Variable | Description |
+| --- | --- |
+| `MEILISEARCH_HOST` | Meilisearch base URL (e.g., `http://localhost:7700`). |
+| `MEILISEARCH_API_KEY` / `MEILISEARCH_MASTER_KEY` | API key used by the direct HTTP fetch client in `meilisearch-client.ts`. |
+| `MEILISEARCH_INDEX_NAME` | Target catalog index name. |
+| `MEILISEARCH_DEFAULT_CURRENCY` | Currency used when computing indexed `min_price` documents (e.g., `bdt`). |
+
+### 6.2. Query Parameters & How Each Works
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `q` | String | Search term. Triggers Meilisearch typo-tolerant search + facets; falls back to case-insensitive `query.graph` substring checks on `title`, `subtitle`, `description`, `handle`, `brand.name`, variant SKU/title, and tags. |
+| `sort` | String | `relevant` (default when `q` is set; keeps Meilisearch rank order, or weighted `computeRelevanceScore()` in fallback), `trending` (`metadata.trending_score` → `metadata.sold_count` → `metadata.views`, tie-broken by `updated_at`), `newest` (default without `q`; `created_at` desc), `price_asc` / `price_desc` (numeric min price with `null` prices pushed to the bottom). |
+| `limit` | Integer | Page size (`1`–`100`, default `12`). Passed to Meilisearch for `sort=relevant`, or applied after JS sort/slice. |
+| `offset` | Integer | Zero-based pagination offset (default `0`). |
+| `brand_id` | String or Array | Resolves linked product IDs via the `brand` ↔ `product` link before querying/filtering. |
+| `category_id` | String or Array | Filters products matching any given category ID (passed to Meilisearch filters or checked on hydrated `categories`). |
+| `collection_id` | String or Array | Filters products matching one or more collection IDs. |
+| `tag_id` | String or Array | Filters products matching any given tag ID. |
+| `type_id` | String or Array | Filters products matching one or more product type IDs. |
+| `promotion_id` | String or Array | Resolves promotion `target_rules` via `query.graph` into product/collection/category/tag scope (or `appliesToAll`) and applies it in Meilisearch / fallback filtering. |
+| `min_price` | Number | Minimum variant price bound (compiled into Meilisearch filter expressions when `q` is used; compared against `getProductMinPrice()` in fallback). |
+| `max_price` | Number | Maximum variant price bound (same unit scale as `variants.prices.amount`). |
+| `currency_code` | String | Lowercase currency code (e.g., `bdt`) used when resolving variant prices for price filters and `price_asc`/`price_desc`. |
+| `region_id` | String | Fallback currency resolver via `Modules.REGION` when `currency_code` is omitted. |
+| `fields` | String | Comma-separated projection applied last via `pickProductKeys()` (top-level keys derived from dotted paths, e.g., `variants.prices.amount` → `variants`). |
+
+### 6.3. Event Subscribers & Backfill
+
+| Event / Script | Source | Purpose |
+| --- | --- | --- |
+| `product.created` | `src/subscribers/*` | Indexes newly created published products into Meilisearch. |
+| `product.updated` | `src/subscribers/*` | Re-indexes updated products, or removes non-published/draft items. |
+| `product.deleted` | `src/subscribers/*` | Deletes removed product documents from the Meilisearch index. |
+| Reindex Backfill | `src/scripts/reindex-meilisearch.ts` | Idempotent sync for existing published products and recovery after missed events. |
+
+### 6.4. Search & Hydration Flow
+
+```text
+GET /store/catalog
+   │
+   ├── Resolve brand_id link & promotion_id target scope (query.graph)
+   │
+   ├── q present?
+   │     ├── Yes → Meilisearch (filters + min/max price + promo scope + facets)
+   │     │         └── Hydrate hit IDs via query.graph (preserve order for sort=relevant)
+   │     └── No  → query.graph fallback + in-memory filter/scope checks
+   │
+   ├── Sort (when not Meilisearch sort=relevant) → Paginate (offset/limit) → pickProductKeys(fields)
+   └── Return { products, count, limit, offset, facets }
+
+```
+
+### 6.5. Testing Instructions
+
+```powershell
+$headers = @{
+    "x-publishable-api-key" = "<publishable_api_key>"
+}
+
+# Typo tolerance + relevance ranking + facets
+Invoke-RestMethod -Uri "http://localhost:9000/store/catalog?q=shrit&sort=relevant&limit=5" -Method Get -Headers $headers | ConvertTo-Json -Depth 5
+
+# Price range + currency + descending sort (unpriced items last)
+Invoke-RestMethod -Uri "http://localhost:9000/store/catalog?min_price=100&max_price=5000&currency_code=bdt&sort=price_desc&limit=5" -Method Get -Headers $headers | ConvertTo-Json -Depth 5
+
+# Combined query + top-level field projection
+Invoke-RestMethod -Uri "http://localhost:9000/store/catalog?q=shirt&limit=3&fields=id,title,handle,variants.prices.amount" -Method Get -Headers $headers | ConvertTo-Json -Depth 5
+
+```

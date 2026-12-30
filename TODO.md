@@ -270,3 +270,24 @@ Customer Inbox (Order Confirmation / Receipts)
 ### Verify & Go Live
 - [x] Test live endpoints and HTTPS Admin login (confirm `200` on `/health`, login at `/app` over HTTPS, `/store/brands` responds, and a test order sends the Resend email)
 - [x] Update public URLs and logo storage (point SSLCommerz callback/IPN and CORS to the `onrender.com` URL; host `store.metadata.logo_url` on S3, R2, or Cloudinary)
+
+## Part 8: Search & Catalog Indexing (Meilisearch + `/store/catalog`)
+
+### 1. Search Client, Indexer & Adapter
+
+* [x] Write direct HTTP fetch client wrapper in `src/modules/search/meilisearch-client.ts`
+* [x] Index `min_price`, searchable/filterable attributes, and facets in `src/modules/search/meilisearch-indexer.ts`
+* [x] Implement `CatalogSearchAdapter` (`catalog-search.ts`) compiling price bounds and promotion scopes into Meilisearch filter expressions
+
+### 2. Route Wiring & Backfill
+
+* [x] Wire search-then-hydrate into `GET /store/catalog` (`src/api/store/catalog/route.ts`), preserving `sort=relevant` rank order, `price_desc` null-price handling, `query.graph` fallback, and `fields` projection
+* [x] Add event subscribers (`product.created`, `product.updated`, `product.deleted`)
+* [x] Run idempotent backfill script (`src/scripts/reindex-meilisearch.ts`)
+
+### 3. Storefront & Verification
+
+* [x] Update Next.js `getProducts` to query `/store/catalog`
+* [x] Run full-parameter verification in PowerShell / Thunder Client (typos, SKUs, price range, currency, `fields`, pagination)
+
+---

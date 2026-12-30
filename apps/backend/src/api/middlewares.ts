@@ -1,6 +1,7 @@
 import {
   configureStoreSearch,
   defineMiddlewares,
+  allowFields,
   validateAndTransformBody,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
@@ -64,6 +65,10 @@ export default defineMiddlewares({
           isList: true,
         }),
       ],
+    },
+    {
+      matcher: "/store/products",
+      middlewares: [allowFields("brand")],
     },
   ],
 })
