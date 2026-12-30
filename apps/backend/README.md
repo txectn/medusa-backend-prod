@@ -514,4 +514,4 @@ Invoke-RestMethod -Uri "http://localhost:9000/store/catalog?min_price=100&max_pr
 # Combined query + top-level field projection
 Invoke-RestMethod -Uri "http://localhost:9000/store/catalog?q=shirt&limit=3&fields=id,title,handle,variants.prices.amount" -Method Get -Headers $headers | ConvertTo-Json -Depth 5
 
-```
+``` 
