@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - restore-7ad7eab
 
 permissions:
   contents: read
